@@ -3,15 +3,18 @@
     <nav class="breadcrumb">
       <a routerLink="/">Home</a>
       <span class="separator">/</span>
-      <a [routerLink]="['/category', product.category?.id]">{{ product.category?.name }}</a>
+      <a [routerLink]="['/category', product.category.id]">{{ product.category.name }}</a>
       <span class="separator">/</span>
       <span class="active">{{ product.name }}</span>
     </nav>
 
-    <div class="product-main-grid">
-      <!-- Image Gallery -->
-      <div class="gallery-section">
-        <div class="gallery-wrapper">
+    <div class="product-container card">
+      <div class="product-main-grid">
+        <!-- Image Gallery -->
+        <div class="gallery-section">
+          <div class="main-image">
+            <img [src]="selectedImage || (product.images && product.images[0])" [alt]="product.name">
+          </div>
           <div class="thumbnail-list" *ngIf="product.images && product.images.length > 1">
             <div 
               class="thumbnail" 
@@ -22,65 +25,96 @@
               <img [src]="img" [alt]="product.name">
             </div>
           </div>
-          <div class="main-image">
-            <img [src]="selectedImage || (product.images && product.images[0])" [alt]="product.name">
-          </div>
-        </div>
-      </div>
-
-      <!-- Product Info -->
-      <div class="info-section">
-        <span class="category-label">{{ product.category?.name }}</span>
-        <h1 class="product-title">{{ product.name }}</h1>
-        <div class="product-sku">SKU: {{ product.sku }}</div>
-
-        <div class="price-section">
-          <div class="price-container">
-            <span class="current-price">₹{{ (matchedVariant?.price || product.price) | number }}</span>
-            <span class="original-price" *ngIf="product.original_price > (matchedVariant?.price || product.price)">
-              ₹{{ product.original_price | number }}
-            </span>
-            <span class="discount-label" *ngIf="product.discount > 0">
-              ({{ product.discount }}% OFF)
-            </span>
-          </div>
-          <p class="tax-info">Inclusive of all taxes</p>
         </div>
 
-        <!-- Attribute Selection -->
-        <div class="attributes-selection" *ngIf="product.attributes && product.attributes.length > 0">
-          <div class="attribute-group" *ngFor="let attr of product.attributes">
-            <h4 class="attribute-name">SELECT {{ attr.name | uppercase }}</h4>
-            <div class="attribute-values">
-              <button 
-                *ngFor="let val of attr.values" 
-                class="value-chip"
-                [class.active]="selectedAttributes[attr.name] === val"
-                (click)="selectAttribute(attr.name, val, product)"
-              >
-                {{ val }}
-              </button>
+        <!-- Product Info -->
+        <div class="info-section">
+          <span class="category-label">{{ product.category.name }}</span>
+          <h1 class="product-title">{{ product.name }}</h1>
+          <div class="product-sku">SKU: {{ product.sku }}</div>
+
+          <div class="price-section">
+            <div class="price-container">
+              <span class="current-price">₹{{ (matchedVariant?.price || product.price) | number }}</span>
+              <span class="original-price" *ngIf="product.original_price > (matchedVariant?.price || product.price)">
+                ₹{{ product.original_price | number }}
+              </span>
+              <span class="discount-label" *ngIf="product.discount > 0">
+                ({{ product.discount }}% OFF)
+              </span>
+            </div>
+            <p class="tax-info teal">Exclusive of all taxes</p>
+          </div>
+
+          <p class="short-description">{{ product.description | slice:0:150 }}...</p>
+
+          <div class="stock-status" 
+            [class.out-of-stock]="(matchedVariant?.stock ?? product.variants[0]?.stock ?? 0) === 0">
+            <span class="dot"></span>
+            {{ (matchedVariant?.stock ?? product.variants[0]?.stock ?? 0) > 0 ? 'In Stock' : 'Out of Stock' }}
+            <span class="small-info" *ngIf="(matchedVariant?.stock ?? 0) > 0">In stock, ready to be shipped.</span>
+          </div>
+
+          <!-- Attribute Selection -->
+          <div class="attributes-selection" *ngIf="product.attributes && product.attributes.length > 0">
+            <div class="attribute-row" *ngFor="let attr of product.attributes">
+              <label class="attribute-label">{{ attr.name }}:</label>
+              <div class="attribute-values">
+                <button 
+                  *ngFor="let val of attr.values" 
+                  class="value-chip"
+                  [class.active]="selectedAttributes[attr.name] === val"
+                  (click)="selectAttribute(attr.name, val, product)"
+                >
+                  {{ val }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn btn-green add-to-cart-btn">
+              <i class="icon-cart"></i> ADD TO CART
+            </button>
+            <button class="btn btn-outline-wishlist">
+              ADD TO WISHLIST <i class="icon-heart"></i>
+            </button>
+          </div>
+
+          <!-- Trust Badges -->
+          <div class="trust-badges">
+            <div class="badge-item">
+              <img src="https://cdn-icons-png.flaticon.com/512/2311/2311523.png" alt="Delivery">
+              <span>Free Delivery on First Order</span>
+            </div>
+            <div class="badge-item">
+              <img src="https://cdn-icons-png.flaticon.com/512/3233/3233519.png" alt="Saving">
+              <span>Big Saving</span>
+            </div>
+            <div class="badge-item">
+              <img src="https://cdn-icons-png.flaticon.com/512/1067/1067561.png" alt="Return">
+              <span>Money Back Return</span>
             </div>
           </div>
         </div>
+      </div>
+    </div>
 
-        <div class="stock-status" 
-          [class.out-of-stock]="(matchedVariant?.stock ?? product.variants?.[0]?.stock ?? 0) === 0">
-          {{ (matchedVariant?.stock ?? product.variants?.[0]?.stock ?? 0) > 0 ? 'In Stock' : 'Out of Stock' }}
-        </div>
+    <!-- Info Tabs Section -->
+    <div class="tabs-section card">
+      <div class="tabs-header">
+        <button [class.active]="activeTab === 'description'" (click)="setActiveTab('description')">Description</button>
+        <button [class.active]="activeTab === 'highlights'" (click)="setActiveTab('highlights')">Highlights</button>
+        <button [class.active]="activeTab === 'reviews'" (click)="setActiveTab('reviews')">Reviews</button>
+      </div>
 
-        <div class="action-buttons">
-          <button class="btn btn-primary add-to-cart-btn">ADD TO CART</button>
-          <button class="btn btn-outline buy-now-btn">BUY NOW</button>
-        </div>
-
-        <div class="product-description">
-          <h3>Description</h3>
+      <div class="tabs-content">
+        <div *ngIf="activeTab === 'description'" class="tab-pane animate-fade">
+          <h3>Product Description</h3>
           <p>{{ product.description }}</p>
         </div>
-
-        <div class="specifications-section" *ngIf="product.specifications && product.specifications.length > 0">
-          <h3>Specifications</h3>
+        <div *ngIf="activeTab === 'highlights'" class="tab-pane animate-fade">
+          <h3>Product Highlights</h3>
           <div class="specs-grid">
             <div class="spec-item" *ngFor="let spec of product.specifications">
               <span class="spec-label">{{ spec.key }}</span>
@@ -88,6 +122,18 @@
             </div>
           </div>
         </div>
+        <div *ngIf="activeTab === 'reviews'" class="tab-pane animate-fade">
+          <h3>Customer Reviews</h3>
+          <p>No reviews yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Similar Products -->
+    <div class="similar-section" *ngIf="similarProducts$ | async as similar">
+      <h2 class="section-title">Similar Products</h2>
+      <div class="similar-grid">
+        <app-product-card *ngFor="let p of similar | slice:0:5" [product]="p"></app-product-card>
       </div>
     </div>
   </div>

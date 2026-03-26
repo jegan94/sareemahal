@@ -21,7 +21,7 @@
   </div>
 
   <div class="product-details">
-    <div class="category-tag">{{ product.category?.name || 'Saree' }}</div>
+    <div class="category-tag">{{ product.category.name || 'Saree' }}</div>
     <a [routerLink]="['/product', product.id]" class="product-link">
       <h4 class="product-name">{{ product.name }}</h4>
     </a>
