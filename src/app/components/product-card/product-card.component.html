@@ -1,0 +1,43 @@
+<div class="product-card" *ngIf="product">
+  <div class="product-image-container">
+    <div class="discount-badge" *ngIf="product.discount > 0">
+      {{ product.discount }}% OFF
+    </div>
+    
+    <a [routerLink]="['/product', product.id]" class="image-wrapper">
+      <img [src]="product.images && product.images.length > 0 ? product.images[0] : 'assets/placeholder.jpg'" [alt]="product.name">
+    </a>
+
+    <!-- Actions Overlay -->
+    <div class="product-actions-overlay">
+      <button class="action-btn cart-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>ADD TO CART</span>
+      </button>
+      <button class="action-btn wishlist-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="product-details">
+    <div class="category-tag">{{ product.category?.name || 'Saree' }}</div>
+    <a [routerLink]="['/product', product.id]" class="product-link">
+      <h4 class="product-name">{{ product.name }}</h4>
+    </a>
+    
+    <div class="price-rating-row">
+      <div class="price-box">
+        <span class="current-price">₹{{ product.price | number }}</span>
+        <span class="original-price" *ngIf="product.original_price > product.price">
+          ₹{{ product.original_price | number }}
+        </span>
+      </div>
+      
+      <div class="rating-box" *ngIf="product.rating > 0">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>{{ product.rating }}</span>
+      </div>
+    </div>
+  </div>
+</div>

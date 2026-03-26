@@ -1,0 +1,28 @@
+<div class="category-page">
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb">
+        <a routerLink="/">Home</a>
+        <span class="separator">/</span>
+        <span class="active">{{ categoryName$ | async }}</span>
+      </nav>
+      <h2 class="category-title">{{ categoryName$ | async }}</h2>
+      <p class="category-count" *ngIf="products$ | async as products">
+        {{ products.length }} items found
+      </p>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div class="product-grid" *ngIf="products$ | async as products; else loading">
+      <div class="no-products" *ngIf="products.length === 0">
+        <p>No products found in this category.</p>
+        <button routerLink="/" class="btn btn-primary">GO BACK HOME</button>
+      </div>
+      <app-product-card *ngFor="let product of products" [product]="product"></app-product-card>
+    </div>
+    <ng-template #loading>
+      <div class="loading-state">Loading products...</div>
+    </ng-template>
+  </main>
+</div>

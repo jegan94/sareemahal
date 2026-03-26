@@ -1,0 +1,100 @@
+<div class="product-details-page" *ngIf="product$ | async as product; else loading">
+  <div class="container site-content">
+    <nav class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <span class="separator">/</span>
+      <a [routerLink]="['/category', product.category?.id]">{{ product.category?.name }}</a>
+      <span class="separator">/</span>
+      <span class="active">{{ product.name }}</span>
+    </nav>
+
+    <div class="product-main-grid">
+      <!-- Image Gallery -->
+      <div class="gallery-section">
+        <div class="gallery-wrapper">
+          <div class="thumbnail-list" *ngIf="product.images && product.images.length > 1">
+            <div 
+              class="thumbnail" 
+              *ngFor="let img of product.images" 
+              [class.active]="img === selectedImage"
+              (click)="selectImage(img)"
+            >
+              <img [src]="img" [alt]="product.name">
+            </div>
+          </div>
+          <div class="main-image">
+            <img [src]="selectedImage || (product.images && product.images[0])" [alt]="product.name">
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="info-section">
+        <span class="category-label">{{ product.category?.name }}</span>
+        <h1 class="product-title">{{ product.name }}</h1>
+        <div class="product-sku">SKU: {{ product.sku }}</div>
+
+        <div class="price-section">
+          <div class="price-container">
+            <span class="current-price">₹{{ (matchedVariant?.price || product.price) | number }}</span>
+            <span class="original-price" *ngIf="product.original_price > (matchedVariant?.price || product.price)">
+              ₹{{ product.original_price | number }}
+            </span>
+            <span class="discount-label" *ngIf="product.discount > 0">
+              ({{ product.discount }}% OFF)
+            </span>
+          </div>
+          <p class="tax-info">Inclusive of all taxes</p>
+        </div>
+
+        <!-- Attribute Selection -->
+        <div class="attributes-selection" *ngIf="product.attributes && product.attributes.length > 0">
+          <div class="attribute-group" *ngFor="let attr of product.attributes">
+            <h4 class="attribute-name">SELECT {{ attr.name | uppercase }}</h4>
+            <div class="attribute-values">
+              <button 
+                *ngFor="let val of attr.values" 
+                class="value-chip"
+                [class.active]="selectedAttributes[attr.name] === val"
+                (click)="selectAttribute(attr.name, val, product)"
+              >
+                {{ val }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stock-status" 
+          [class.out-of-stock]="(matchedVariant?.stock ?? product.variants?.[0]?.stock ?? 0) === 0">
+          {{ (matchedVariant?.stock ?? product.variants?.[0]?.stock ?? 0) > 0 ? 'In Stock' : 'Out of Stock' }}
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary add-to-cart-btn">ADD TO CART</button>
+          <button class="btn btn-outline buy-now-btn">BUY NOW</button>
+        </div>
+
+        <div class="product-description">
+          <h3>Description</h3>
+          <p>{{ product.description }}</p>
+        </div>
+
+        <div class="specifications-section" *ngIf="product.specifications && product.specifications.length > 0">
+          <h3>Specifications</h3>
+          <div class="specs-grid">
+            <div class="spec-item" *ngFor="let spec of product.specifications">
+              <span class="spec-label">{{ spec.key }}</span>
+              <span class="spec-value">{{ spec.value }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="container loading-container">
+    <div class="loader">Loading product details...</div>
+  </div>
+</ng-template>

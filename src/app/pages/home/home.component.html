@@ -1,0 +1,77 @@
+<div class="home-page">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-bg">
+      <img src="https://res.cloudinary.com/duogez7fr/image/upload/v1774350173/sareemahal/benner/banner.jpg" alt="Saree Model" />
+    </div>
+    <div class="hero-content container">
+      <div class="hero-text">
+        <h2 class="hero-title">
+          SAREE MAHAL: <br/>
+          Timeless Weaves, <br/>
+          Unmatched Elegance.
+        </h2>
+        <p class="hero-subtitle">Discover Handwoven Treasures for Every Occasion. Experience Luxury and Tradition.</p>
+        <button class="btn hero-btn">EXPLORE COLLECTION</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="section categories-section">
+    <div class="container">
+      <app-category-cards></app-category-cards>
+    </div>
+  </section>
+
+  <!-- Featured Sarees -->
+  <section class="section featured-products-section" *ngIf="featuredProducts$ | async as featuredProducts">
+    <div class="container" *ngIf="featuredProducts.length > 0">
+      <div class="section-header">
+        <h3 class="section-title">FEATURED SAREES</h3>
+        <p class="section-subtitle">Handpicked luxury weaves just for you</p>
+      </div>
+      <div class="product-grid">
+        <app-product-card *ngFor="let product of featuredProducts" [product]="product"></app-product-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="section-divider container"></div>
+
+  <!-- New Arrivals -->
+  <section class="section" *ngIf="allProducts$ | async as allProducts">
+    <div class="container" *ngIf="allProducts.length > 0">
+      <div class="section-header">
+        <h3 class="section-title">NEW ARRIVALS</h3>
+        <p class="section-subtitle">The latest traditions, freshly woven</p>
+      </div>
+      <div class="product-grid">
+        <app-product-card *ngFor="let product of allProducts.slice(0, 10)" [product]="product"></app-product-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Special Banner section can be added here if needed -->
+
+  <!-- Trending Collections -->
+  <section class="section bg-light">
+    <div class="container">
+      <div class="section-header">
+        <h3 class="section-title">TRENDING COLLECTIONS</h3>
+      </div>
+      <app-category-cards></app-category-cards>
+    </div>
+  </section>
+
+  <!-- Customer Reviews -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h3 class="section-title">CUSTOMER REVIEWS</h3>
+      </div>
+      <app-testimonials></app-testimonials>
+    </div>
+  </section>
+</div>
